@@ -5,7 +5,13 @@
 /dist
 
 # large files ahead
-/public/Models/
+/public/Models/angel
+/public/Models/hibiscus
+/public/Models/komodo
+/public/Models/ophanim
+/public/Models/scifi_turret
+/public/Models/seraphim
+/public/Models/wyvern
 
 # misc
 /src/apiConfig.js

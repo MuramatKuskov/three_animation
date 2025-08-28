@@ -6,15 +6,29 @@ import { scene } from '../renderSetup.js';
 export async function initGarage(objects, clips) {
 	createGarageLayout();
 	await loadSceneObjects(objects);
+	addSurface();
 	addSpaceship(objects, clips);
+}
+
+function addSurface() {
+	const textureLoader = new THREE.TextureLoader();
+	const texture = textureLoader.load('Assets/textures/smth.jpg');
+	const geometry = new THREE.CylinderGeometry(10, 11, 0.4, 9);
+	const surfMaterial = new THREE.MeshStandardMaterial({ map: texture });
+	const botMaterial = new THREE.MeshStandardMaterial({ color: 0x222222, transparent: true, opacity: 0.4 });
+	const surface = new THREE.Mesh(geometry, [surfMaterial, surfMaterial, botMaterial]);
+	surface.position.y = -0.3;
+	scene.add(surface);
 }
 
 function addSpaceship(objects, clips) {
 	const ship = objects.spaceship.model;
-	ship.scene.position.set(0, 0, 12);
+	ship.scene.position.set(0, 3, 12);
 	setupClips(ship, clips);
 	addRailgun(objects);
-	// createSplashParticles(ship.scene);
+	createExhaustParticles(ship.scene, "EngineExhaustParticles", new THREE.Vector3(0, 0, -14.6));
+	createExhaustParticles(ship.scene, "EngineExhaustParticles_Cpy1", new THREE.Vector3(-1, -0.5, -14.2), 0.03);
+	createExhaustParticles(ship.scene, "EngineExhaustParticles_Cpy2", new THREE.Vector3(1, -0.5, -14.2), 0.03);
 	scene.add(ship.scene);
 }
 
@@ -26,34 +40,36 @@ function setupClips(ship, clips) {
 	});
 }
 
-function createSplashParticles(target) {
+function createExhaustParticles(target, name, position, scale = 0.04, color = 0x117afa) {
 	const points = [];
 	for (let i = 0; i < 10; i++) {
-		points.push(new THREE.Vector2(Math.sin(i * 0.2) * 10 + 5, (i - 5) * 2));
+		points.push(new THREE.Vector2(Math.sin(i * 0.2) * 3 + 5, (i - 5) * 2));
 	}
 	const particleGeometry = new THREE.LatheGeometry(points);
 	const particleMaterial = new THREE.PointsMaterial({
 		size: 0.05,
 		sizeAttenuation: true,
-		color: new THREE.Color(0x117afa)
+		color: new THREE.Color(color)
 	});
-	const particles = new THREE.Points(particleGeometry, particleMaterial);
-	particles.scale.setScalar(0.04);
-	particles.position.set(0, 0, -8);
-	particles.name = "SplashParticles";
-	particles.userData = {
+	const exhaust = new THREE.Points(particleGeometry, particleMaterial);
+	exhaust.name = name;
+	exhaust.position.copy(position);
+	exhaust.rotation.x = -Math.PI / 2;
+	exhaust.scale.setScalar(scale);
+	exhaust.userData = {
 		basePoints: points.map(p => p.clone()),
 		morphTime: 0,
 		morphing: false,
 	};
-	target.add(particles);
 
-	particles.startMorph = function (duration = 1.2) {
+	exhaust.startMorph = function (duration = 1.2) {
 		this.userData.morphTime = 0;
 		this.userData.morphDuration = duration;
 		this.userData.morphing = true;
 	};
-	particles.startMorph();
+
+	target.add(exhaust);
+	exhaust.startMorph();
 }
 
 export function animateSplashMorph(particles, delta) {
@@ -243,4 +259,26 @@ function resetTracer(tracer, projectile) {
 function resetProjectile(projectile) {
 	projectile.visible = false;
 	projectile.position.copy(projectile.userData.default.position);
+}
+
+export function animateHovering(model) {
+	const t = performance.now() * 0.001;
+	const hoverAmplitude = 0.06;
+	const hoverSpeed = 2;
+	const pitchAmplitude = 0.1;
+	const pitchSpeed = 2;
+	const rollAmplitude = 0.1;
+	const rollSpeed = 4;
+
+	if (!model.scene.userData.defaultHover) {
+		model.scene.userData.defaultHover = {
+			y: model.scene.position.y,
+			rotationX: model.scene.rotation.x,
+			rotationZ: model.scene.rotation.z
+		};
+	}
+
+	model.scene.position.y = model.scene.userData.defaultHover.y + Math.sin(t * hoverSpeed) * hoverAmplitude;
+	model.scene.rotation.x = model.scene.userData.defaultHover.rotationX - Math.sin(t * pitchSpeed) * pitchAmplitude;
+	model.scene.rotation.z = model.scene.userData.defaultHover.rotationZ - Math.sin(t * rollSpeed) * rollAmplitude;
 }

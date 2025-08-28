@@ -5,14 +5,14 @@
 /* Описание модели */
 .model-description {
 	position: absolute;
-	top: 15%;
+	top: 18%;
 	right: 10%;
 }
 
 /* Список характеристик */
 .model-characteristics {
 	position: absolute;
-	top: 15%;
+	top: 18%;
 	left: 10%;
 	list-style-type: disc;
 }

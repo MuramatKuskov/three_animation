@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { TextGeometry } from 'three/addons/geometries/TextGeometry.js';
 import { FontLoader } from 'three/examples/jsm/Addons.js';
 import { scene, setCameraForSpaceship, textScene, controls } from '../renderSetup.js';
+import { SCENES } from '../Scenes/sceneController.js';
 
 const UI_CONTAINER = document.getElementById("UI");
 
@@ -132,9 +133,17 @@ function createTurretButton() {
 	button.appendChild(turretThumbnail);
 
 	button.addEventListener("click", () => {
-		const railgun = scene.children[1].children[1];
+		// const railgun = scene.children[1].children[1];
+		const railgun = SCENES.garage.objects.railgun.model.scene;
 		// toggle railgun
 		railgun.visible = !railgun.visible;
+
+		if (railgun.visible) {
+			const action1 = SCENES.garage.objects.railgun.mixer.clipAction(SCENES.garage.objects.railgun.model.animations[0], SCENES.garage.objects.railgun.model.scene);
+			action1.reset();
+			const action2 = SCENES.garage.objects.railgun.mixer.clipAction(SCENES.garage.objects.railgun.model.animations[1], SCENES.garage.objects.railgun.model.scene);
+			action2.reset();
+		}
 
 		// animate appearance
 		railgun.position.setY(-1.5);
@@ -155,7 +164,7 @@ function createPewPewButton() {
 	button.appendChild(shotThumbnail);
 
 	button.addEventListener("click", () => {
-		const railgun = scene.children[1].children[1];
+		const railgun = SCENES.garage.objects.railgun.model.scene;
 		const projectile = railgun.children.find(child => child.name === "RailgunProjectile");
 		const tracer = railgun.children.find(child => child.name === "RailgunTracer");
 		// trigger pew pew animation

@@ -1,67 +1,12 @@
 import * as THREE from 'three';
 import { renderer, scene, camera, controls, textScene, textCamera } from './renderSetup.js';
-import { animateTracer, animateProjectile, initGarage, animateSplashMorph } from './Scenes/garage.js';
+import { animateTracer, animateProjectile, initGarage, animateSplashMorph, animateHovering } from './Scenes/garage.js';
 import { initPrimalArena } from './Scenes/primal.js';
+import { SCENES } from './Scenes/sceneController.js';
 
 const clock = new THREE.Clock();
 
 let clipNumber = 0;
-
-const SCENES = {
-	garage: {
-		init: initGarage,
-		clips: {
-			ship_modification: [
-				{
-					start: 0,
-					end: 91
-				},
-				{
-					start: 92,
-					end: 120
-				},
-				{
-					start: 121,
-					end: 200
-				}
-			]
-		},
-		objects: {
-			spaceship: {
-				path: '/Models/spaceship/scene.gltf',
-				model: null,
-				mixer: null
-			},
-			railgun: {
-				path: '/Models/railgun_turret/scene.gltf',
-				model: null,
-				mixer: null
-			}
-		}
-	},
-	primal_arena: {
-		init: initPrimalArena,
-		clips: null,
-		objects: {
-			wyvern: {
-				path: '/Models/wyvern/scene.gltf',
-				model: null,
-				mixer: null
-			},
-			komodo: {
-				path: '/Models/komodo/scene.gltf',
-				model: null,
-				mixer: null
-			},
-			phoenix_bird: {
-				path: '/Models/phoenix_bird/scene.gltf',
-				model: null,
-				mixer: null
-			}
-		}
-	},
-	current: "garage"
-}
 
 async function main() {
 	await SCENES[SCENES.current].init(SCENES[SCENES.current].objects, SCENES[SCENES.current].clips.ship_modification);
@@ -72,11 +17,6 @@ async function main() {
 
 function animate() {
 	const delta = clock.getDelta();
-
-	const particles = scene.getObjectByName("SplashParticles");
-	if (particles) {
-		animateSplashMorph(particles, delta);
-	}
 
 	// config anims for each model
 	Object.entries(SCENES[SCENES.current].objects)
@@ -93,8 +33,13 @@ function handleAnimations(name, { model, mixer }, delta) {
 	let action = mixer.clipAction(model.animations[clipNumber], model.scene);
 
 	if (name === "railgun") {
+		let action2 = mixer.clipAction(model.animations[clipNumber + 1], model.scene);
+
 		action.setLoop(THREE.LoopOnce);
 		action.play();
+
+		action2.setLoop(THREE.LoopOnce);
+		action2.play();
 
 		if (model.scene.position.y < model.scene.userData.default.position.y) {
 			model.scene.position.y += 0.03;
@@ -114,6 +59,23 @@ function handleAnimations(name, { model, mixer }, delta) {
 	} else if (name === "spaceship") {
 		action.setLoop(THREE.LoopOnce).clampWhenFinished = true;
 		action.play();
+
+		animateHovering(model);
+
+		// eng exhaust / particles
+		const exhaust = scene.getObjectByName("EngineExhaustParticles");
+		const exhaustCpy1 = scene.getObjectByName("EngineExhaustParticles_Cpy1");
+		const exhaustCpy2 = scene.getObjectByName("EngineExhaustParticles_Cpy2");
+
+		if (exhaust) {
+			animateSplashMorph(exhaust, delta);
+		}
+		if (exhaustCpy1) {
+			animateSplashMorph(exhaustCpy1, delta);
+		}
+		if (exhaustCpy2) {
+			animateSplashMorph(exhaustCpy2, delta);
+		}
 		return;
 	}
 

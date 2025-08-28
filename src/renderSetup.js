@@ -3,7 +3,7 @@ import { OrbitControls } from "three/examples/jsm/Addons.js";
 
 export const renderer = new THREE.WebGLRenderer({
 	antialias: true,
-	alpha: true,
+	alpha: true
 });
 renderer.autoClear = false;
 renderer.setSize(window.innerWidth, window.innerHeight);

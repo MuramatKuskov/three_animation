@@ -30,12 +30,16 @@ const MODEL_TEXT_DESCRIPTION = [
 const loader = new FontLoader();
 
 export function createGarageLayout() {
+	// set up camera position for this scene
 	setCameraForSpaceship();
+	// create title and text layout
 	createTitle("Garage");
 	createTextLayout();
+	// create buttons
 	createTurretButton();
 	createPewPewButton();
-	createModelCarousel();
+	// create modification carousel
+	createModificationCarousel();
 }
 
 function createTitle(text) {
@@ -107,7 +111,7 @@ function createTextLayout() {
 	updateModelInfo(0);
 }
 
-function createModelCarousel() {
+function createModificationCarousel() {
 	const carousel = document.createElement("div");
 	carousel.className = "model-carousel";
 
@@ -128,6 +132,14 @@ function changeShipModification(targetIndex) {
 	const currentIndex = SCENES.garage.objects.spaceship.model.clipNumber;
 
 	if (currentIndex === targetIndex) return;
+
+	const mainExhaust = SCENES.garage.objects.spaceship.model.scene.getObjectByName("EngineExhaustParticles");
+	const copy1 = SCENES.garage.objects.spaceship.model.scene.getObjectByName("EngineExhaustParticles_Cpy1");
+	const copy2 = SCENES.garage.objects.spaceship.model.scene.getObjectByName("EngineExhaustParticles_Cpy2");
+
+	if (mainExhaust) mainExhaust.visible = false;
+	if (copy1) copy1.visible = false;
+	if (copy2) copy2.visible = false;
 
 	SCENES.garage.objects.spaceship.model.clipNumber = targetIndex;
 	updateModelInfo(targetIndex);

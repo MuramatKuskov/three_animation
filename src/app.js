@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { renderer, scene, camera, controls, textScene, textCamera } from './renderSetup.js';
-import { animateTracer, animateProjectile, initGarage, animateSplashMorph, animateHovering } from './Scenes/garage.js';
+import { animateTracer, animateProjectile, initGarage, animateSplashMorph, animateHovering, handleExhaustEffects } from './Scenes/garage.js';
 import { initPrimalArena } from './Scenes/primal.js';
 import { SCENES } from './Scenes/sceneController.js';
 
@@ -60,21 +60,34 @@ function handleAnimations(name, { model, mixer }, delta) {
 		let action = mixer.clipAction(model.animations[0], model.scene);
 		action.setLoop(THREE.LoopOnce).clampWhenFinished = true;
 
-		if (action.timeScale > 0) {
-			if (model.clipNumber === 0 && action.time > SCENES.garage.clips.ship_modification[0].end) {
+		// handle modification animations
+		if (action.timeScale > 0) { // Forward playback
+			if (model.clipNumber === 0 && action.time >= SCENES.garage.clips.ship_modification[0].end) {
+				// stop at end of clip & add exhaust effects
 				action.timeScale = 0;
-			} else if (model.clipNumber === 1 && action.time > SCENES.garage.clips.ship_modification[1].end) {
+				handleExhaustEffects(model.scene, model.clipNumber);
+			} else if (model.clipNumber === 1 && action.time >= SCENES.garage.clips.ship_modification[1].end) {
+				// stop at end of clip & add exhaust effects
 				action.timeScale = 0;
-			} else if (model.clipNumber === 2 && action.time > SCENES.garage.clips.ship_modification[2].end) {
+				handleExhaustEffects(model.scene, model.clipNumber);
+			} else if (model.clipNumber === 2 && action.time >= SCENES.garage.clips.ship_modification[2].end) {
+				// stop at end of clip & add exhaust effects
 				action.timeScale = 0;
+				handleExhaustEffects(model.scene, model.clipNumber);
 			}
-		} else if (action.timeScale < 0) {
+		} else if (action.timeScale < 0) { // Reverse playback
 			if (model.clipNumber === 0 && action.time <= SCENES.garage.clips.ship_modification[0].end) {
+				// stop at end of clip & add exhaust effects
 				action.timeScale = 0;
+				handleExhaustEffects(model.scene, model.clipNumber);
 			} else if (model.clipNumber === 1 && action.time <= SCENES.garage.clips.ship_modification[1].end) {
+				// stop at end of clip & add exhaust effects
 				action.timeScale = 0;
+				handleExhaustEffects(model.scene, model.clipNumber);
 			} else if (model.clipNumber === 2 && action.time <= SCENES.garage.clips.ship_modification[2].end) {
+				// stop at end of clip & add exhaust effects
 				action.timeScale = 0;
+				handleExhaustEffects(model.scene, model.clipNumber);
 			}
 		}
 

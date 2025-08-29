@@ -25,11 +25,80 @@ function addSpaceship(objects) {
 	const ship = objects.spaceship.model;
 	ship.scene.position.set(0, 3, 12);
 	addRailgun(objects);
-	createExhaustParticles(ship.scene, "EngineExhaustParticles", new THREE.Vector3(0, 0, -14.6));
-	createExhaustParticles(ship.scene, "EngineExhaustParticles_Cpy1", new THREE.Vector3(-1, -0.5, -14.2), 0.03);
-	createExhaustParticles(ship.scene, "EngineExhaustParticles_Cpy2", new THREE.Vector3(1, -0.5, -14.2), 0.03);
 	scene.add(ship.scene);
 }
+
+export function handleExhaustEffects(target, modIdx) {
+	const mainExhaust = target.getObjectByName("EngineExhaustParticles");
+	const copy1 = target.getObjectByName("EngineExhaustParticles_Cpy1");
+	const copy2 = target.getObjectByName("EngineExhaustParticles_Cpy2");
+
+	if (mainExhaust) mainExhaust.removeFromParent();
+	if (copy1) copy1.removeFromParent();
+	if (copy2) copy2.removeFromParent();
+
+	switch (modIdx) {
+		case 0:
+			createExhaustParticles(target, "EngineExhaustParticles", new THREE.Vector3(0, 0, -14.6));
+			createExhaustParticles(target, "EngineExhaustParticles_Cpy1", new THREE.Vector3(-1, -0.5, -14.2), 0.03);
+			createExhaustParticles(target, "EngineExhaustParticles_Cpy2", new THREE.Vector3(1, -0.5, -14.2), 0.03);
+			break;
+
+		case 1:
+			createExhaustParticles(target, "EngineExhaustParticles", new THREE.Vector3(2.2, -0.1, -13.8), 0.03);
+			createExhaustParticles(target, "EngineExhaustParticles_Cpy1", new THREE.Vector3(-2.2, -0.1, -13.8), 0.03);
+			break;
+
+		case 2:
+			createExhaustParticles(target, "EngineExhaustParticles", new THREE.Vector3(0, 0, -14.6));
+	}
+}
+
+/* export function handleExhaustEffects(target, modificationIndex) {
+	let mainExhaust = target.getObjectByName("EngineExhaustParticles");
+	let copy1 = target.getObjectByName("EngineExhaustParticles_Cpy1");
+	let copy2 = target.getObjectByName("EngineExhaustParticles_Cpy2");
+
+	if (!mainExhaust) {
+		addExhaustEffects(target);
+		mainExhaust = target.getObjectByName("EngineExhaustParticles");
+		copy1 = target.getObjectByName("EngineExhaustParticles_Cpy1");
+		copy2 = target.getObjectByName("EngineExhaustParticles_Cpy2");
+	}
+
+	switch (modificationIndex) {
+		case 0:
+			mainExhaust.visible = true;
+
+			copy1.position.set(0.95, -0.5, -14.2);
+			copy2.position.set(-0.95, -0.5, -14.2);
+
+			copy1.visible = true;
+			copy2.visible = true;
+			break;
+
+		case 1:
+			mainExhaust.visible = false;
+			copy1.visible = true;
+			copy2.visible = true;
+
+			copy1.position.set(2.2, -0.1, -13.8);
+			copy2.position.set(-2.2, -0.1, -13.8);
+			break;
+
+		case 2:
+			mainExhaust.visible = true;
+			copy1.visible = false;
+			copy2.visible = false;
+			break;
+	}
+}
+
+function addExhaustEffects(target) {
+	createExhaustParticles(target, "EngineExhaustParticles", new THREE.Vector3(0, 0, -14.6));
+	createExhaustParticles(target, "EngineExhaustParticles_Cpy1", new THREE.Vector3(-1, -0.5, -14.2), 0.03);
+	createExhaustParticles(target, "EngineExhaustParticles_Cpy2", new THREE.Vector3(1, -0.5, -14.2), 0.03);
+} */
 
 function createExhaustParticles(target, name, position, scale = 0.04, color = 0x117afa) {
 	const points = [];

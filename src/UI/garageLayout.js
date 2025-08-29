@@ -117,11 +117,43 @@ function createModelCarousel() {
 		modelThumbnail.src = `Assets/spaceship/model${i + 1}.png`;
 		modelThumbnail.alt = `Model ${i}`;
 		// Добавляем обработчик клика для обновления информации о модели
-		modelThumbnail.addEventListener("click", () => updateModelInfo(i));
+		modelThumbnail.addEventListener("click", () => changeShipModification(i));
 		carousel.appendChild(modelThumbnail);
 	}
 
 	UI_CONTAINER.appendChild(carousel);
+}
+
+function changeShipModification(targetIndex) {
+	const currentIndex = SCENES.garage.objects.spaceship.model.clipNumber;
+
+	if (currentIndex === targetIndex) return;
+
+	SCENES.garage.objects.spaceship.model.clipNumber = targetIndex;
+	updateModelInfo(targetIndex);
+
+	const action = SCENES.garage.objects.spaceship.mixer
+		.clipAction(SCENES.garage.objects.spaceship.model.animations[0], SCENES.garage.objects.spaceship.model.scene);
+
+	if (targetIndex === 0) {
+		if (currentIndex === 1) {
+			action.timeScale = -1;
+			return;
+		}
+		action.time = 0;
+		action.timeScale = 1;
+	} else if (targetIndex === 1) {
+		if (currentIndex === 2) {
+			action.time = 9;
+			action.timeScale = -1;
+			return;
+		}
+		action.time = 3.7;
+		action.timeScale = 1;
+	} else if (targetIndex === 2) {
+		action.time = 6;
+		action.timeScale = 1;
+	}
 }
 
 function createTurretButton() {

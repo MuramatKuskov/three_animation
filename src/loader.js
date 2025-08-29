@@ -9,6 +9,7 @@ export async function loadSceneObjects(objectsData) {
 			loader.load(objData.path, (gltf) => {
 				gltf.name = name;
 				objData.model = gltf;
+				objData.model.clipNumber = 0;
 				objData.mixer = new THREE.AnimationMixer(objData.model);
 				resolve();
 			}, undefined, (error) => {

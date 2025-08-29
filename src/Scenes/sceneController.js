@@ -1,6 +1,7 @@
 import { initGarage } from "./garage";
 import { initPrimalArena } from "./primal";
 
+// switched to rel path after recent deploy
 export const SCENES = {
 	garage: {
 		init: initGarage,
@@ -8,26 +9,26 @@ export const SCENES = {
 			ship_modification: [
 				{
 					start: 0,
-					end: 91
+					end: 3.2
 				},
 				{
-					start: 92,
-					end: 120
+					start: 3.3,
+					end: 5.5
 				},
 				{
-					start: 121,
-					end: 200
+					start: 5.6,
+					end: 9.3
 				}
 			]
 		},
 		objects: {
 			spaceship: {
-				path: '/Models/spaceship/scene.gltf',
+				path: './Models/spaceship/scene.gltf',
 				model: null,
 				mixer: null
 			},
 			railgun: {
-				path: '/Models/railgun_turret/scene.gltf',
+				path: './Models/railgun_turret/scene.gltf',
 				model: null,
 				mixer: null
 			}
@@ -38,7 +39,7 @@ export const SCENES = {
 		clips: null,
 		objects: {
 			wyvern: {
-				path: '/Models/wyvern/scene.gltf',
+				path: './Models/wyvern/scene.gltf',
 				model: null,
 				mixer: null
 			},

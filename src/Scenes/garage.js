@@ -3,11 +3,11 @@ import { createGarageLayout } from '../UI/garageLayout.js';
 import { loadSceneObjects } from '../loader.js';
 import { scene } from '../renderSetup.js';
 
-export async function initGarage(objects, clips) {
+export async function initGarage(objects) {
 	createGarageLayout();
 	await loadSceneObjects(objects);
 	addSurface();
-	addSpaceship(objects, clips);
+	addSpaceship(objects);
 }
 
 function addSurface() {
@@ -21,23 +21,14 @@ function addSurface() {
 	scene.add(surface);
 }
 
-function addSpaceship(objects, clips) {
+function addSpaceship(objects) {
 	const ship = objects.spaceship.model;
 	ship.scene.position.set(0, 3, 12);
-	setupClips(ship, clips);
 	addRailgun(objects);
 	createExhaustParticles(ship.scene, "EngineExhaustParticles", new THREE.Vector3(0, 0, -14.6));
 	createExhaustParticles(ship.scene, "EngineExhaustParticles_Cpy1", new THREE.Vector3(-1, -0.5, -14.2), 0.03);
 	createExhaustParticles(ship.scene, "EngineExhaustParticles_Cpy2", new THREE.Vector3(1, -0.5, -14.2), 0.03);
 	scene.add(ship.scene);
-}
-
-function setupClips(ship, clips) {
-	const baseClip = ship.animations[0];
-	ship.animations = clips.map((range, idx) => {
-		const clip = THREE.AnimationUtils.subclip(baseClip, `clip_${idx}`, range.start, range.end);
-		return clip;
-	});
 }
 
 function createExhaustParticles(target, name, position, scale = 0.04, color = 0x117afa) {

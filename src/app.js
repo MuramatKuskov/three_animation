@@ -6,10 +6,10 @@ import { SCENES } from './Scenes/sceneController.js';
 
 const clock = new THREE.Clock();
 
-let clipNumber = 0;
-
 async function main() {
-	await SCENES[SCENES.current].init(SCENES[SCENES.current].objects, SCENES[SCENES.current].clips.ship_modification);
+	if (SCENES.current === "garage") {
+		await SCENES.garage.init(SCENES.garage.objects);
+	}
 
 	// start animation loop
 	renderer.setAnimationLoop(() => animate());
@@ -30,10 +30,10 @@ function handleAnimations(name, { model, mixer }, delta) {
 	if (!model || !model.animations || !mixer) return console.warn(`Missing properties for model: ${name}`);
 
 	mixer.update(delta);
-	let action = mixer.clipAction(model.animations[clipNumber], model.scene);
 
 	if (name === "railgun") {
-		let action2 = mixer.clipAction(model.animations[clipNumber + 1], model.scene);
+		let action = mixer.clipAction(model.animations[model.clipNumber], model.scene);
+		let action2 = mixer.clipAction(model.animations[1], model.scene);
 
 		action.setLoop(THREE.LoopOnce);
 		action.play();
@@ -57,7 +57,28 @@ function handleAnimations(name, { model, mixer }, delta) {
 		// }
 		return;
 	} else if (name === "spaceship") {
+		let action = mixer.clipAction(model.animations[0], model.scene);
 		action.setLoop(THREE.LoopOnce).clampWhenFinished = true;
+
+		if (action.timeScale > 0) {
+			if (model.clipNumber === 0 && action.time > SCENES.garage.clips.ship_modification[0].end) {
+				action.timeScale = 0;
+			} else if (model.clipNumber === 1 && action.time > SCENES.garage.clips.ship_modification[1].end) {
+				action.timeScale = 0;
+			} else if (model.clipNumber === 2 && action.time > SCENES.garage.clips.ship_modification[2].end) {
+				action.timeScale = 0;
+			}
+		} else if (action.timeScale < 0) {
+			if (model.clipNumber === 0 && action.time <= SCENES.garage.clips.ship_modification[0].end) {
+				action.timeScale = 0;
+			} else if (model.clipNumber === 1 && action.time <= SCENES.garage.clips.ship_modification[1].end) {
+				action.timeScale = 0;
+			} else if (model.clipNumber === 2 && action.time <= SCENES.garage.clips.ship_modification[2].end) {
+				action.timeScale = 0;
+			}
+		}
+
+
 		action.play();
 
 		animateHovering(model);
@@ -76,10 +97,7 @@ function handleAnimations(name, { model, mixer }, delta) {
 		if (exhaustCpy2) {
 			animateSplashMorph(exhaustCpy2, delta);
 		}
-		return;
 	}
-
-	action.play();
 }
 
 

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
-import { renderer, scene, camera, controls, textScene, textCamera } from './renderSetup.js';
-import { animateTracer, animateProjectile, initGarage, animateSplashMorph, animateHovering, handleExhaustEffects } from './Scenes/garage.js';
-import { initPrimalArena } from './Scenes/primal.js';
+import { renderer, scene, camera, textScene, textCamera } from './renderSetup.js';
+import { animateTracer, animateHovering, handleExhaustEffects, animateExhaust } from './Scenes/garage.js';
 import { SCENES } from './Scenes/sceneController.js';
 
 const clock = new THREE.Clock();
@@ -44,6 +43,7 @@ function handleAnimations(name, { model, mixer }, delta) {
 		if (model.scene.position.y < model.scene.userData.default.position.y) {
 			model.scene.position.y += 0.03;
 		}
+
 		const tracer = model.scene.children
 			.find(child => child.name === "RailgunTracer");
 		const projectile = model.scene.children
@@ -91,25 +91,10 @@ function handleAnimations(name, { model, mixer }, delta) {
 			}
 		}
 
-
 		action.play();
 
 		animateHovering(model);
-
-		// eng exhaust / particles
-		const exhaust = scene.getObjectByName("EngineExhaustParticles");
-		const exhaustCpy1 = scene.getObjectByName("EngineExhaustParticles_Cpy1");
-		const exhaustCpy2 = scene.getObjectByName("EngineExhaustParticles_Cpy2");
-
-		if (exhaust) {
-			animateSplashMorph(exhaust, delta);
-		}
-		if (exhaustCpy1) {
-			animateSplashMorph(exhaustCpy1, delta);
-		}
-		if (exhaustCpy2) {
-			animateSplashMorph(exhaustCpy2, delta);
-		}
+		animateExhaust(model.scene, delta);
 	}
 }
 

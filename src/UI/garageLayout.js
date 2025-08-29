@@ -209,6 +209,10 @@ function createPewPewButton() {
 
 	button.addEventListener("click", () => {
 		const railgun = SCENES.garage.objects.railgun.model.scene;
+		const action = SCENES.garage.objects.railgun.mixer.clipAction(SCENES.garage.objects.railgun.model.animations[1], railgun);
+
+		if (action.time < action.getClip().duration) return;
+
 		const projectile = railgun.children.find(child => child.name === "RailgunProjectile");
 		const tracer = railgun.children.find(child => child.name === "RailgunTracer");
 		// trigger pew pew animation

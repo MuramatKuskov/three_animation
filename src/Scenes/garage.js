@@ -54,51 +54,15 @@ export function handleExhaustEffects(target, modIdx) {
 	}
 }
 
-/* export function handleExhaustEffects(target, modificationIndex) {
-	let mainExhaust = target.getObjectByName("EngineExhaustParticles");
-	let copy1 = target.getObjectByName("EngineExhaustParticles_Cpy1");
-	let copy2 = target.getObjectByName("EngineExhaustParticles_Cpy2");
+export function animateExhaust(target, delta) {
+	const mainExhaust = target.getObjectByName("EngineExhaustParticles");
+	const copy1 = target.getObjectByName("EngineExhaustParticles_Cpy1");
+	const copy2 = target.getObjectByName("EngineExhaustParticles_Cpy2");
 
-	if (!mainExhaust) {
-		addExhaustEffects(target);
-		mainExhaust = target.getObjectByName("EngineExhaustParticles");
-		copy1 = target.getObjectByName("EngineExhaustParticles_Cpy1");
-		copy2 = target.getObjectByName("EngineExhaustParticles_Cpy2");
-	}
-
-	switch (modificationIndex) {
-		case 0:
-			mainExhaust.visible = true;
-
-			copy1.position.set(0.95, -0.5, -14.2);
-			copy2.position.set(-0.95, -0.5, -14.2);
-
-			copy1.visible = true;
-			copy2.visible = true;
-			break;
-
-		case 1:
-			mainExhaust.visible = false;
-			copy1.visible = true;
-			copy2.visible = true;
-
-			copy1.position.set(2.2, -0.1, -13.8);
-			copy2.position.set(-2.2, -0.1, -13.8);
-			break;
-
-		case 2:
-			mainExhaust.visible = true;
-			copy1.visible = false;
-			copy2.visible = false;
-			break;
-	}
+	if (mainExhaust) animateSplashMorph(mainExhaust, delta);
+	if (copy1) animateSplashMorph(copy1, delta);
+	if (copy2) animateSplashMorph(copy2, delta);
 }
-
-function addExhaustEffects(target) {
-	createExhaustParticles(target, "EngineExhaustParticles", new THREE.Vector3(0, 0, -14.6));
-	createExhaustParticles(target, "EngineExhaustParticles_Cpy1", new THREE.Vector3(-1, -0.5, -14.2), 0.03);
-	createExhaustParticles(target, "EngineExhaustParticles_Cpy2", new THREE.Vector3(1, -0.5, -14.2), 0.03);
-} */
 
 function createExhaustParticles(target, name, position, scale = 0.04, color = 0x117afa) {
 	const points = [];

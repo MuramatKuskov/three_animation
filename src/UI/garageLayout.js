@@ -133,9 +133,9 @@ function changeShipModification(targetIndex) {
 
 	if (currentIndex === targetIndex) return;
 
-	const mainExhaust = SCENES.garage.objects.spaceship.model.scene.getObjectByName("EngineExhaustParticles");
-	const copy1 = SCENES.garage.objects.spaceship.model.scene.getObjectByName("EngineExhaustParticles_Cpy1");
-	const copy2 = SCENES.garage.objects.spaceship.model.scene.getObjectByName("EngineExhaustParticles_Cpy2");
+	const mainExhaust = SCENES.garage.objects.spaceship.model.scene.getObjectByName("EngineConcentricCircle");
+	const copy1 = SCENES.garage.objects.spaceship.model.scene.getObjectByName("EngineConcentricCircle_Cpy1");
+	const copy2 = SCENES.garage.objects.spaceship.model.scene.getObjectByName("EngineConcentricCircle_Cpy2");
 
 	if (mainExhaust) mainExhaust.visible = false;
 	if (copy1) copy1.visible = false;

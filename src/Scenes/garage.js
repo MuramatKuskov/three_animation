@@ -3,6 +3,8 @@ import { createGarageLayout } from '../UI/garageLayout.js';
 import { loadSceneObjects } from '../loader.js';
 import { scene } from '../renderSetup.js';
 
+let exhaustParticleGeometry, exhaustParticleMaterial;
+
 export async function initGarage(objects) {
 	createGarageLayout();
 	await loadSceneObjects(objects);
@@ -29,42 +31,125 @@ function addSpaceship(objects) {
 }
 
 export function handleExhaustEffects(target, modIdx) {
-	const mainExhaust = target.getObjectByName("EngineExhaustParticles");
-	const copy1 = target.getObjectByName("EngineExhaustParticles_Cpy1");
-	const copy2 = target.getObjectByName("EngineExhaustParticles_Cpy2");
+	const mainExhaust = target.getObjectByName("EngineConcentricCircle");
+	const copy1 = target.getObjectByName("EngineConcentricCircle_Cpy1");
+	const copy2 = target.getObjectByName("EngineConcentricCircle_Cpy2");
 
-	if (mainExhaust) mainExhaust.removeFromParent();
-	if (copy1) copy1.removeFromParent();
-	if (copy2) copy2.removeFromParent();
+	if (mainExhaust) {
+		mainExhaust.removeFromParent();
+		mainExhaust.geometry.dispose();
+		mainExhaust.material.dispose();
+		mainExhaust.children.forEach(child => {
+			child.geometry.dispose();
+			child.material.dispose();
+		});
+	}
+	if (copy1) {
+		copy1.removeFromParent();
+		copy1.children.forEach(child => {
+			child.geometry.dispose();
+			child.material.dispose();
+		});
+	}
+	if (copy2) {
+		copy2.removeFromParent();
+		copy2.children.forEach(child => {
+			child.geometry.dispose();
+			child.material.dispose();
+		});
+	}
 
 	switch (modIdx) {
 		case 0:
-			createExhaustParticles(target, "EngineExhaustParticles", new THREE.Vector3(0, 0, -14.6));
-			createExhaustParticles(target, "EngineExhaustParticles_Cpy1", new THREE.Vector3(-1, -0.5, -14.2), 0.03);
-			createExhaustParticles(target, "EngineExhaustParticles_Cpy2", new THREE.Vector3(1, -0.5, -14.2), 0.03);
+			createConcentricRings(target, "EngineConcentricCircle", new THREE.Vector3(0, 0, -14.6));
+			createConcentricRings(target, "EngineConcentricCircle_Cpy1", new THREE.Vector3(-1, -0.5, -14.2), 0.03);
+			createConcentricRings(target, "EngineConcentricCircle_Cpy2", new THREE.Vector3(1, -0.5, -14.2), 0.03);
 			break;
 
 		case 1:
-			createExhaustParticles(target, "EngineExhaustParticles", new THREE.Vector3(2.2, -0.1, -13.8), 0.03);
-			createExhaustParticles(target, "EngineExhaustParticles_Cpy1", new THREE.Vector3(-2.2, -0.1, -13.8), 0.03);
+			createConcentricRings(target, "EngineConcentricCircle_Cpy1", new THREE.Vector3(2.2, -0.1, -13.8), 0.03);
+			createConcentricRings(target, "EngineConcentricCircle_Cpy2", new THREE.Vector3(-2.2, -0.1, -13.8), 0.03);
 			break;
 
 		case 2:
-			createExhaustParticles(target, "EngineExhaustParticles", new THREE.Vector3(0, 0, -14.6));
+			createConcentricRings(target, "EngineConcentricCircle", new THREE.Vector3(0, 0, -14.6));
+			break;
 	}
 }
 
+// call transformation functions for
+// concentric circles and exhaust particles
 export function animateExhaust(target, delta) {
-	const mainExhaust = target.getObjectByName("EngineExhaustParticles");
-	const copy1 = target.getObjectByName("EngineExhaustParticles_Cpy1");
-	const copy2 = target.getObjectByName("EngineExhaustParticles_Cpy2");
+	const mainExhaust = target.getObjectByName("EngineConcentricCircle");
+	const left = target.getObjectByName("EngineConcentricCircle_Cpy1");
+	const right = target.getObjectByName("EngineConcentricCircle_Cpy2");
 
-	if (mainExhaust) animateSplashMorph(mainExhaust, delta);
-	if (copy1) animateSplashMorph(copy1, delta);
-	if (copy2) animateSplashMorph(copy2, delta);
+	if (mainExhaust) {
+		animateConcentricRings(mainExhaust, delta);
+		animateExhaustParticles(mainExhaust, delta);
+	}
+	if (left) {
+		animateConcentricRings(left, delta);
+		animateExhaustParticles(left, delta);
+	}
+	if (right) {
+		animateConcentricRings(right, delta);
+		animateExhaustParticles(right, delta);
+	}
 }
 
-function createExhaustParticles(target, name, position, scale = 0.04, color = 0x117afa) {
+function createExhaustParticle(target, color = 0x11afdf) {
+	if (!exhaustParticleGeometry) {
+		exhaustParticleGeometry = new THREE.SphereGeometry(0.5, 8, 8);
+	}
+	if (!exhaustParticleMaterial) {
+		exhaustParticleMaterial = new THREE.MeshStandardMaterial({
+			color,
+			emissive: color,
+			transparent: true,
+			opacity: 1
+		});
+	}
+
+	const exhaust = new THREE.Mesh(exhaustParticleGeometry.clone(), exhaustParticleMaterial.clone());
+	// set random position
+	// axises swapped bc parent obj is rotated
+	exhaust.position.set(
+		// x
+		Math.random() * 8 - 4,
+		// z
+		(Math.random() * 6 - 3) - 8,
+		// y
+		Math.random() * 8 - 4
+	);
+
+	exhaust.name = `ExhaustParticle_${performance.now()}`;
+	exhaust.userData = {
+		maxDistance: 10,
+		velocity: new THREE.Vector3(
+			Math.random() * 4 - 2,
+			Math.random() * 7 + 7,
+			Math.random() * 4 - 2
+		)
+	};
+
+	target.add(exhaust);
+}
+
+function animateExhaustParticles(target, delta) {
+	target.children.forEach(particle => {
+		particle.position.add(particle.userData.velocity.clone().multiplyScalar(delta));
+		if (particle.position.length() > particle.userData.maxDistance) {
+			particle.material.opacity -= 0.01;
+			if (particle.material.opacity <= 0) {
+				particle.parent.remove(particle);
+				createExhaustParticle(target);
+			}
+		}
+	});
+}
+
+function createConcentricRings(target, name, position, scale = 0.04, color = 0x117afa) {
 	const points = [];
 	for (let i = 0; i < 10; i++) {
 		points.push(new THREE.Vector2(Math.sin(i * 0.2) * 3 + 5, (i - 5) * 2));
@@ -94,9 +179,15 @@ function createExhaustParticles(target, name, position, scale = 0.04, color = 0x
 
 	target.add(exhaust);
 	exhaust.startMorph();
+
+	for (let i = 0; i < 45; i++) {
+		createExhaustParticle(exhaust);
+	}
+
+	return exhaust;
 }
 
-export function animateSplashMorph(particles, delta) {
+function animateConcentricRings(particles, delta) {
 	if (!particles.userData.morphing) return;
 
 	const { basePoints } = particles.userData;
@@ -132,9 +223,9 @@ export function animateSplashMorph(particles, delta) {
 		}
 	} else {
 		// Волна только для верхних точек (y > 0)
-		const waveAmplitude = 1.2;
+		const waveAmplitude = 0.6;
 		const waveFrequency = 2.5;
-		const waveSpeed = 4;
+		const waveSpeed = 2;
 
 		newPoints = basePoints.map((p, i) => {
 			const wave = Math.sin(waveFrequency * i + waveSpeed * morphTime) * waveAmplitude;
